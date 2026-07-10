@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Grosir & Keuntungan - WarungPro</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --background: #f8fafc;
+            --text: #0f172a;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        input:focus {
+            outline: 2px solid var(--primary);
+        }
+        .result-box {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--border);
+        }
+        .highlight {
+            font-weight: bold;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+
+<body>
+
+<div class="container">
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; font-size: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+        <a href="index.html" style="color: #64748b; text-decoration: none;">🏪 Kembali ke Kasir</a>
+        <a href="kalkulator.html" style="color: var(--primary); font-weight: bold; text-decoration: none;">🧮 Kalkulator Grosir</a>
+    </div>
+
+    <h2>🧮 Kalkulator Grosir</h2>
+    <p style="font-size: 0.85rem; color: #64748b; margin-top: -0.5rem; margin-bottom: 1.5rem;">
+        Simulasi hitung harga modal per pcs dan keuntungan dari pembelian box/grosir.
+    </p>
+
+    <div class="form-group">
+        <label for="inputNama">Nama Barang</label>
+        <input type="text" id="inputNama" value="Teh Pucuk">
+    </div>
+
+    <div class="form-group">
+        <label for="inputBox">Jumlah Beli (Box / Dus)</label>
+        <input type="number" id="inputBox" value="10" min="1">
+    </div>
+
+    <div class="form-group">
+        <label for="inputIsi">Isi per Box (Pcs)</label>
+        <input type="number" id="inputIsi" value="12" min="1">
+    </div>
+
+    <div class="form-group">
+        <label for="inputHargaTotal">Total Harga Beli Seluruhnya (Rp)</label>
+        <input type="number" id="inputHargaTotal" value="350000" placeholder="Contoh: Total nota pembelian">
+    </div>
+
+    <div class="form-group">
+        <label for="inputHargaJual">Rencana Harga Jual per Pcs (Rp)</label>
+        <input type="number" id="inputHargaJual" value="3500">
+    </div>
+
+    <div class="result-box">
+        <div class="result-item">
+            <span>Total Stok Didapat:</span>
+            <span id="resTotalPcs" style="font-weight: 600;">0 pcs</span>
+        </div>
+        <div class="result-item">
+            <span>Harga Modal / Pcs:</span>
+            <span id="resModalPerPcs" style="font-weight: 600;">Rp 0</span>
+        </div>
+        <div class="result-item">
+            <span>Selisih (Untung / Pcs):</span>
+            <span id="resUntungPerPcs" class="highlight">Rp 0</span>
+        </div>
+        <div class="result-item" style="font-weight: bold;">
+            <span>Total Potensi Untung Bersih:</span>
+            <span id="resTotalUntung" style="color: var(--primary);">Rp 0</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const inputBox = document.getElementById('inputBox');
+    const inputIsi = document.getElementById('inputIsi');
+    const inputHargaTotal = document.getElementById('inputHargaTotal');
+    const inputHargaJual = document.getElementById('inputHargaJual');
+
+    function hitungKalkulasi() {
+        const jmlBox = parseFloat(inputBox.value) || 0;
+        const isiPerBox = parseFloat(inputIsi.value) || 0;
+        const totalHargaBeli = parseFloat(inputHargaTotal.value) || 0;
+        const hargaJualPerPcs = parseFloat(inputHargaJual.value) || 0;
+
+        // 1. Hitung total pcs
+        const totalPcs = jmlBox * isiPerBox;
+        
+        // 2. Hitung harga beli (modal) per pcs
+        const modalPerPcs = totalPcs > 0 ? Math.round(totalHargaBeli / totalPcs) : 0;
+        
+        // 3. Hitung untung per pcs
+        const untungPerPcs = hargaJualPerPcs - modalPerPcs;
+        
+        // 4. Hitung total keuntungan jika semua habis
+        const totalUntung = untungPerPcs * totalPcs;
+
+        // Tampilkan hasil ke dashboard
+        document.getElementById('resTotalPcs').innerText = `${totalPcs.toLocaleString('id-ID')} pcs`;
+        document.getElementById('resModalPerPcs').innerText = `Rp ${modalPerPcs.toLocaleString('id-ID')}`;
+        document.getElementById('resUntungPerPcs').innerText = `+Rp ${untungPerPcs.toLocaleString('id-ID')}`;
+        document.getElementById('resTotalUntung').innerText = `Rp ${totalUntung.toLocaleString('id-ID')}`;
+    }
+
+    // Jalankan kalkulasi setiap kali pengguna mengubah angka di input form
+    [inputBox, inputIsi, inputHargaTotal, inputHargaJual].forEach(element => {
+        element.addEventListener('input', hitungKalkulasi);
+    });
+
+    // Jalankan hitungan pertama kali saat halaman dimuat
+    hitungKalkulasi();
+</script>
+
+</body>
+</html>

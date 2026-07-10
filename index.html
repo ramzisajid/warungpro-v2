@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarungPro - Dashboard Utama & Grosir</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Style Tambahan untuk Mode Grosir di Form Restock */
+        .grosir-toggle-btn {
+            background: #64748b; color: white; border: none; padding: 4px 8px; 
+            border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-bottom: 0.5rem;
+        }
+        .grosir-section {
+            background: #f8fafc; border: 1px dashed #cbd5e1; padding: 10px; 
+            border-radius: 6px; margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appContent">
+        <header class="main-header">
+            <div class="header-container">
+                <div class="brand">
+                    <span class="icon">🏪</span>
+                    <div>
+                        <h1>WarungPro</h1>
+                        <p class="subtitle">Sistem Kasir & Analisis Grosir Terintegrasi</p>
+                    </div>
+                </div>
+                <div class="system-status-area">
+                    <div class="system-status">
+                        <span class="status-indicator"></span> Status: <strong>Online (Database Bersatu)</strong>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-layout">
+            
+            <section class="sidebar-section">
+                
+                <div class="card" style="border-top: 4px solid var(--success);">
+                    <div class="card-header">
+                        <h3>🛒 Transaksi Jual (Pelanggan)</h3>
+                    </div>
+                    <form id="transactionForm" class="modern-form">
+                        <div class="form-group">
+                            <label for="selectProduct">Pilih Barang</label>
+                            <select id="selectProduct" required>
+                                <option value="">-- Pilih Produk --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="saleQuantity">Jumlah Beli (pcs)</label>
+                            <input type="number" id="saleQuantity" min="1" placeholder="0" required>
+                        </div>
+                        <button type="submit" class="btn" style="background-color: var(--success); color: white; width: 100%;">
+                            Proses Jual
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--warning);">
+                    <div class="card-header">
+                        <h3>📝 Catat Hutang Baru</h3>
+                    </div>
+                    <form id="debtForm" class="modern-form">
+                        <div class="form-group">
+                            <label for="debtorName">Nama Pelanggan</label>
+                            <input type="text" id="debtorName" placeholder="Contoh: Pak Joko" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="debtProduct">Pilih Barang</label>
+                            <select id="debtProduct" required>
+                                <option value="">-- Pilih Produk --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="debtQuantity">Jumlah Beli (pcs)</label>
+                            <input type="number" id="debtQuantity" min="1" placeholder="0" required>
+                        </div>
+                        <button type="submit" class="btn" style="background-color: var(--warning); color: white; width: 100%;">
+                            Simpan ke Buku Hutang
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--accent);">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>📦 Restock / Tambah Barang</h3>
+                        <button type="button" id="toggleGrosirBtn" class="grosir-toggle-btn">⚙️ Mode Grosir (Box)</button>
+                    </div>
+                    
+                    <form id="productForm" class="modern-form">
+                        <input type="hidden" id="productId">
+                        
+                        <div class="form-group">
+                            <label for="productName">Nama Barang</label>
+                            <input type="text" id="productName" placeholder="Contoh: Teh Pucuk" required>
+                        </div>
+
+                        <div id="grosirPanel" class="grosir-section hidden">
+                            <h4 style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--primary);">Kalkulator Grosir / Box:</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Jml Box</label>
+                                    <input type="number" id="grosirBox" value="10" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>Isi / Box</label>
+                                    <input type="number" id="grosirIsi" value="12" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 0.5rem;">
+                                <label>Total Harga Beli 1 Nota Grosir (Rp)</label>
+                                <input type="number" id="grosirTotalModal" value="350000" placeholder="Contoh: 350000">
+                            </div>
+                            <p style="font-size: 0.75rem; color: #475569; margin: 0.5rem 0 0 0;">
+                                💡 Hasil konversi otomatis masuk ke input modal & stok di bawah.
+                            </p>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productBuyPrice">Harga Beli / Modal (Pcs)</label>
+                                <input type="number" id="productBuyPrice" placeholder="9000" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="productPrice">Harga Jual (Pcs)</label>
+                                <input type="number" id="productPrice" placeholder="10000" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="productStock">Total Jumlah Stok (Pcs)</label>
+                            <input type="number" id="productStock" placeholder="0" min="0" required>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" id="submitBtn" class="btn btn-primary">Simpan Ke Database</button>
+                            <button type="button" id="cancelBtn" class="btn btn-light hidden">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card summary-card">
+                    <div class="summary-item" style="margin-bottom: 1rem;">
+                        <span class="summary-label">Total Nilai Aset Warung (Modal)</span>
+                        <span id="totalAsset" class="summary-value">Rp 0</span>
+                    </div>
+                    <div class="summary-item" style="border-top: 1px solid #475569; padding-top: 1rem; margin-bottom: 1rem;">
+                        <span class="summary-label" style="color: #ffedd5;">Total Hutang di Luar</span>
+                        <span id="totalDebt" class="summary-value" style="color: #f97316;">Rp 0</span>
+                    </div>
+                    <div class="summary-item" style="border-top: 1px solid #475569; padding-top: 1rem;">
+                        <span class="summary-label" style="color: #ecfdf5;">Estimasi Total Untung Stok</span>
+                        <span id="totalEstimatedProfit" class="summary-value" style="color: #34d399;">Rp 0</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="main-section">
+                <div class="card table-card" style="border-top: 4px solid var(--warning); margin-bottom: 2rem;">
+                    <div class="table-controls" style="background: #fff7ed;">
+                        <div class="table-title-area">
+                            <h3>🔴 Buku Pelanggan Belum Bayar (Hutang)</h3>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Pelanggan</th>
+                                    <th>Barang & Jumlah</th>
+                                    <th class="text-right">Total Hutang</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="debtTableBody"></tbody>
+                        </table>
+                        <div id="emptyDebtState" class="empty-state">
+                            <p style="color: var(--success); font-weight: 600;">🎉 Semua lunas! Tidak ada yang berhutang saat ini.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card table-card">
+                    <div class="table-controls">
+                        <div class="table-title-area">
+                            <h3>Daftar Inventaris Stok</h3>
+                            <span id="totalItems" class="badge-count">0 Produk</span>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" id="searchBar" placeholder="Cari nama barang...">
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Barang</th>
+                                    <th class="text-right">Harga Beli (Modal)</th>
+                                    <th class="text-right">Harga Jual</th>
+                                    <th class="text-right" style="color: var(--success);">Untung/Pcs</th>
+                                    <th class="text-center">Stok</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody"></tbody>
+                        </table>
+                        <div id="emptyState" class="empty-state">
+                            <p>Tidak ada data barang yang ditemukan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card table-card" style="margin-top: 2rem;">
+                    <div class="table-controls" style="background: #f1f5f9;">
+                        <div class="table-title-area">
+                            <h3>📜 Riwayat Transaksi (Jual / Beli / Pelunasan)</h3>
+                        </div>
+                        <button id="clearHistoryBtn" class="action-link action-delete" style="font-size: 0.8rem;">Bersihkan Riwayat</button>
+                    </div>
+                    
+                    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Nama Barang / Aktivitas</th>
+                                    <th class="text-center">Tipe</th>
+                                    <th class="text-center">Jumlah</th>
+                                    <th class="text-right">Total Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                        <div id="emptyHistoryState" class="empty-state">
+                            <p>Belum ada riwayat transaksi.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
